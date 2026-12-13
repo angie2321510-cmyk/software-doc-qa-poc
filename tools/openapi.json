@@ -1,0 +1,123 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "软件交付文档问答智能体 · 自定义工具",
+    "description": "给 Dify 智能体调用的两个工具：合同交付日推算、合同款项拆分与校验。",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://REPLACE-WITH-YOUR-TUNNEL.trycloudflare.com",
+      "description": "把这里换成 cloudflared / ngrok 给你的公网地址"
+    }
+  ],
+  "paths": {
+    "/calc_due_date": {
+      "post": {
+        "summary": "推算合同交付日",
+        "description": "根据开工日与工期（日历日）推算交付日，支持「含起算日」与工期顺延。涉及日期计算时必须调用本工具，不要自己数日历。",
+        "operationId": "calc_due_date",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["start_date", "duration_days"],
+                "properties": {
+                  "start_date": {
+                    "type": "string",
+                    "description": "开工日，格式 2025-03-10"
+                  },
+                  "duration_days": {
+                    "type": "integer",
+                    "description": "工期天数（日历日），正整数，例如 120"
+                  },
+                  "include_start_day": {
+                    "type": "boolean",
+                    "description": "起算日是否计入工期。合同写「含起算日」时传 true，否则传 false",
+                    "default": true
+                  },
+                  "extension_days": {
+                    "type": "integer",
+                    "description": "工期顺延天数，没有顺延传 0",
+                    "default": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "推算结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "due_date": { "type": "string", "description": "最终交付日，YYYY-MM-DD" },
+                    "due_date_cn": { "type": "string", "description": "中文日期，可直接用于回答" },
+                    "base_due_date": { "type": "string" },
+                    "weekday": { "type": "string" },
+                    "error": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/summarize_amounts": {
+      "post": {
+        "summary": "合同款项拆分与合计校验",
+        "description": "按比例把合同总价拆成各笔款项，并校验各笔金额之和、比例之和是否等于总价与 100%。涉及金额计算或「加起来对不对」这类问题时调用，不要心算。",
+        "operationId": "summarize_amounts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["total_amount"],
+                "properties": {
+                  "total_amount": {
+                    "type": "number",
+                    "description": "合同总价（元），如 1860000"
+                  },
+                  "items_json": {
+                    "type": "string",
+                    "description": "款项列表的 JSON 字符串，例如 [{\"name\":\"预付款\",\"ratio_percent\":30},{\"name\":\"质保金\",\"amount\":93000}]。ratio_percent 用百分数，30 表示 30%"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "校验结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "sum_amount": { "type": "number", "description": "各笔合计金额" },
+                    "diff": { "type": "number", "description": "与总价的差额" },
+                    "balanced": { "type": "boolean", "description": "是否与总价一致" },
+                    "ratio_sum_percent": { "type": "number" },
+                    "conclusion": { "type": "string", "description": "一句话结论，可直接引用" },
+                    "error": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

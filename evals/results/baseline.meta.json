@@ -1,0 +1,12 @@
+{
+  "group": "baseline",
+  "note": "",
+  "model": "deepseek-v4-pro",
+  "prompt": "v2",
+  "chunk": "全文上下文",
+  "top_k": "0",
+  "mock": false,
+  "base_url": "https://api.dify.ai/v1",
+  "started_at": "2026-12-13T17:27:58",
+  "total": 2
+}

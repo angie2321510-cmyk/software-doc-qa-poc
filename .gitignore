@@ -1,0 +1,17 @@
+# 密钥
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 临时产物（评测结果要提交，作为证据，不要忽略）
+*.tmp
+corpus/docx/~$*.docx
